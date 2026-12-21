@@ -1,0 +1,47 @@
+# Infrastructure containers. Start only what you need, e.g.:  docker compose -f deploy/compose.infra.yml up -d sqlserver
+name: novamart
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: novamart-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}   # comes from deploy/.env, never committed
+    ports: ["14333:1433"]                        # 14333 avoids a clash with a local SQL Server
+    volumes:
+      - sqldata:/var/opt/mssql
+      - ../database:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1'"]
+      interval: 10s
+      retries: 12
+  redis:
+    image: redis:8-alpine
+    container_name: novamart-redis
+    ports: ["6379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s }
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: novamart-rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: novamart
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD}
+    ports: ["5672:5672", "15672:15672"]          # 15672 = management web page
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 15s, retries: 10 }
+  kafka:
+    image: apache/kafka:latest                   # KRaft mode: no ZooKeeper needed
+    container_name: novamart-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:19092,EXTERNAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:19092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    ports: ["9092:9092"]
+volumes:
+  sqldata:

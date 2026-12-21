@@ -14,7 +14,7 @@ public abstract class Product : AggregateRoot<Guid>
     public string Category { get; private set; } = string.Empty;
     public Money Price { get; private set; }
     public int Stock { get; private set; }
-    public DateTime CreatedAtUtc { get; } = DateTime.UtcNow;
+    public DateTime CreatedAtUtc { get; init; } = DateTime.UtcNow; // init: a repository can restore the stored date
 
     public abstract string Type { get; }             // children MUST implement
     public virtual bool TracksStock => true;         // children MAY override

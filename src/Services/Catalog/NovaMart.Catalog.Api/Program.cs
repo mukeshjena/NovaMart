@@ -6,11 +6,15 @@ using NovaMart.Catalog.Infrastructure;
 var builder = WebApplication.CreateBuilder(args); // loads config, logging and the DI container
 
 // 1) REGISTER services
-builder.Services.AddControllers(options => options.Filters.Add<ActionTimingFilter>()); // global filter
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ActionTimingFilter>();        // global action filter
+    options.Filters.Add<ConcurrencyExceptionFilter>(); // global exception filter
+});
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 builder.Services.AddCatalogApplication();
-builder.Services.AddCatalogInfrastructure();
+builder.Services.AddCatalogInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 

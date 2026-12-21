@@ -13,4 +13,7 @@ public abstract class AggregateRoot<TId> : Entity<TId> where TId : notnull
 
     // TryDequeue uses an "out" parameter to hand back the item and returns false when empty.
     public bool TryDequeueEvent(out IDomainEvent? domainEvent) => _domainEvents.TryDequeue(out domainEvent);
+
+    // Used after loading from a database: loading is not "creating", so no event should remain.
+    public void ClearEvents() => _domainEvents.Clear();
 }
