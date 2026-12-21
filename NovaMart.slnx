@@ -2,6 +2,9 @@
   <Folder Name="/labs/">
     <Project Path="labs/NovaMart.CSharpLab/NovaMart.CSharpLab.csproj" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".dockerignore" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/NovaMart.SharedKernel/NovaMart.SharedKernel.csproj" />
