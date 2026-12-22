@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 10s        # Prometheus PULLS metrics from each /metrics endpoint
+scrape_configs:
+  - job_name: novamart
+    static_configs:
+      - targets: ["catalog1:8080", "catalog2:8080", "identity:8080", "ordering:8080"]

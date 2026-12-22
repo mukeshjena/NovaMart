@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.Diagnostics;
 using Microsoft.Data.SqlClient;
 using NovaMart.Catalog.Application.Reports;

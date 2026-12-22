@@ -1,4 +1,4 @@
-﻿using NovaMart.Catalog.Domain.Products;
+using NovaMart.Catalog.Domain.Products;
 using NovaMart.SharedKernel;
 using NovaMart.SharedKernel.Messaging;
 

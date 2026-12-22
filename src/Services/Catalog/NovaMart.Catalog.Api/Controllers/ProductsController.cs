@@ -1,7 +1,11 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NovaMart.Catalog.Api.Http;
 using NovaMart.Catalog.Application.Products;
 using NovaMart.Catalog.Domain.Products;
+using NovaMart.ServiceDefaults.Security;
 using NovaMart.SharedKernel;
 using NovaMart.SharedKernel.Messaging;
 
@@ -33,15 +37,36 @@ public sealed class ProductsController(IDispatcher dispatcher) : ControllerBase
         Ok(await dispatcher.SendAsync(new SearchProductsQuery(filter), ct));
 
     // HEAD returns the same headers as GET without a body.
+    // ETAG: a fingerprint of the data. "If-None-Match" lets the server answer 304 with no body.
     [HttpGet("{id:guid}"), HttpHead("{id:guid}")] // ":guid" is a route constraint
     public async Task<ActionResult<ProductDto>> GetById(Guid id, CancellationToken ct)
     {
         var result = await dispatcher.SendAsync(new GetProductByIdQuery(id), ct);
-        return result.IsSuccess ? Ok(result.Value) : this.Problem(result.Error!);
+        if (!result.IsSuccess) return this.Problem(result.Error!);
+
+        var etag = ETagOf(result.Value!);
+        Response.Headers.ETag = etag;
+        if (Request.Headers.IfNoneMatch == etag) return StatusCode(StatusCodes.Status304NotModified);
+        return Ok(result.Value);
     }
+
+    // API VERSIONING by URL: v2 returns a new shape while v1 clients keep working.
+    [HttpGet("/api/v2/products/{id:guid}")]
+    public async Task<IActionResult> GetByIdV2(Guid id, CancellationToken ct)
+    {
+        var result = await dispatcher.SendAsync(new GetProductByIdQuery(id), ct);
+        if (!result.IsSuccess) return this.Problem(result.Error!);
+
+        var p = result.Value!;
+        return Ok(new { p.Id, p.Name, Price = new { Amount = p.Price, p.Currency }, InStock = p.Stock > 0 });
+    }
+
+    private static string ETagOf(ProductDto dto) =>
+        "\"" + Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(dto)))[..16] + "\"";
 
     // POST: create. NOT idempotent. 201 Created plus a Location header.
     [HttpPost]
+    [Authorize(Policy = Policies.AdminOnly)] // reading is public, changing needs the Admin role
     public async Task<ActionResult<ProductDto>> Create(CreateProductCommand command, CancellationToken ct)
     {
         var result = await dispatcher.SendAsync(command, ct);
@@ -52,8 +77,18 @@ public sealed class ProductsController(IDispatcher dispatcher) : ControllerBase
 
     // PUT: full replace. Idempotent (sending it twice gives the same state).
     [HttpPut("{id:guid}")]
+    [Authorize(Policy = Policies.AdminOnly)] // reading is public, changing needs the Admin role
     public async Task<ActionResult<ProductDto>> Update(Guid id, UpdateProductRequest body, CancellationToken ct)
     {
+        // If-Match: "only update if it is still the version I read", otherwise 412.
+        var ifMatch = Request.Headers.IfMatch.ToString();
+        if (ifMatch.Length > 0)
+        {
+            var current = await dispatcher.SendAsync(new GetProductByIdQuery(id), ct);
+            if (current.IsSuccess && ETagOf(current.Value!) != ifMatch)
+                return StatusCode(StatusCodes.Status412PreconditionFailed);
+        }
+
         var command = new UpdateProductCommand(id, body.Name, body.Category, body.Price, body.Stock);
         var result = await dispatcher.SendAsync(command, ct);
         return result.IsSuccess ? Ok(result.Value) : this.Problem(result.Error!);
@@ -61,6 +96,7 @@ public sealed class ProductsController(IDispatcher dispatcher) : ControllerBase
 
     // PATCH: partial update.
     [HttpPatch("{id:guid}")]
+    [Authorize(Policy = Policies.AdminOnly)] // reading is public, changing needs the Admin role
     public async Task<ActionResult<ProductDto>> Patch(Guid id, PatchProductRequest body, CancellationToken ct)
     {
         var command = new PatchProductCommand(id, body.Name, body.Category, body.Price, body.Stock);
@@ -70,6 +106,7 @@ public sealed class ProductsController(IDispatcher dispatcher) : ControllerBase
 
     // DELETE: idempotent in effect. 204 No Content on success.
     [HttpDelete("{id:guid}")]
+    [Authorize(Policy = Policies.AdminOnly)] // reading is public, changing needs the Admin role
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
         var result = await dispatcher.SendAsync(new DeleteProductCommand(id), ct);

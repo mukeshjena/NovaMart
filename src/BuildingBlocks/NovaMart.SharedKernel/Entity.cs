@@ -1,4 +1,4 @@
-﻿namespace NovaMart.SharedKernel;
+namespace NovaMart.SharedKernel;
 
 // OOP - ABSTRACTION: "abstract" means you can never create a plain Entity, only a child of it.
 // GENERICS: TId lets one class work with Guid, int or long ids, with compile-time type safety.

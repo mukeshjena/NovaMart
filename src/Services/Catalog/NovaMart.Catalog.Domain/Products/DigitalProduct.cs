@@ -1,4 +1,4 @@
-﻿namespace NovaMart.Catalog.Domain.Products;
+namespace NovaMart.Catalog.Domain.Products;
 
 // SOLID - LSP (Liskov Substitution): code that works with Product works with this child too.
 // Stock calls do not crash; a digital product simply always reports zero stock.

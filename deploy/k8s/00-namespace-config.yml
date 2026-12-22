@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: novamart
+---
+# CONFIGMAP: non-secret settings. Secrets are created separately with kubectl (never in git).
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: novamart-config, namespace: novamart }
+data:
+  ConnectionStrings__Redis: redis:6379
+  Kafka__BootstrapServers: kafka:19092
+  Services__CatalogGrpc: http://catalog:8081
+  Webhook__Url: http://catalog:8080/api/webhooks/order-events
+  ReverseProxy__Clusters__identity__Destinations__d1__Address: http://identity:8080
+  ReverseProxy__Clusters__ordering__Destinations__d1__Address: http://ordering:8080
+  ReverseProxy__Clusters__catalog__Destinations__d1__Address: http://catalog:8080
+  ReverseProxy__Clusters__catalog__Destinations__d2__Address: http://catalog:8080
+  ReverseProxy__Clusters__catalog-hubs__Destinations__d1__Address: http://catalog:8080
+  ReverseProxy__Clusters__catalog-hubs__Destinations__d2__Address: http://catalog:8080

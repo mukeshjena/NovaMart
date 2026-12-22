@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using NovaMart.Catalog.Domain.Products;
 using NovaMart.SharedKernel;
 

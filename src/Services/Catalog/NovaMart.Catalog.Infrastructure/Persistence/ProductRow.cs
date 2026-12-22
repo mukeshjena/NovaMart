@@ -1,4 +1,4 @@
-﻿using NovaMart.Catalog.Domain.Products;
+using NovaMart.Catalog.Domain.Products;
 
 namespace NovaMart.Catalog.Infrastructure.Persistence;
 
@@ -30,7 +30,7 @@ public static class ProductRowMapper
         Product product = row.ProductType == "Digital"
             ? new DigitalProduct(row.Id, row.Name, row.Sku, row.Category, price) { CreatedAtUtc = row.CreatedAtUtc }
             : new PhysicalProduct(row.Id, row.Name, row.Sku, row.Category, price, row.Stock, row.WeightKg ?? 1)
-            { CreatedAtUtc = row.CreatedAtUtc };
+                { CreatedAtUtc = row.CreatedAtUtc };
 
         product.ClearEvents();
         return product;

@@ -1,0 +1,133 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: sqlserver, namespace: novamart }
+spec:
+  replicas: 1
+  serviceName: sqlserver
+  selector:
+    matchLabels: { app: sqlserver }
+  template:
+    metadata:
+      labels: { app: sqlserver }
+    spec:
+      enableServiceLinks: false   # stops Kubernetes adding NAME_PORT variables that confuse the image
+      securityContext: { fsGroup: 10001 }
+      containers:
+        - name: sqlserver
+          image: mcr.microsoft.com/mssql/server:2025-latest
+          ports:
+            - containerPort: 1433
+          env:
+            - { name: ACCEPT_EULA, value: "Y" }
+            - { name: MSSQL_PID, value: Developer }
+            - name: MSSQL_SA_PASSWORD
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: MSSQL_SA_PASSWORD } }
+          volumeMounts:
+            - { name: data, mountPath: /var/opt/mssql }
+  volumeClaimTemplates:           # STATEFULSET: each pod keeps its own disk
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 5Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: sqlserver, namespace: novamart }
+spec:
+  selector: { app: sqlserver }
+  ports:
+    - { name: p1433, port: 1433 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: redis, namespace: novamart }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      enableServiceLinks: false   # stops Kubernetes adding NAME_PORT variables that confuse the image
+      containers:
+        - name: redis
+          image: redis:8-alpine
+          ports:
+            - containerPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata: { name: redis, namespace: novamart }
+spec:
+  selector: { app: redis }
+  ports:
+    - { name: p6379, port: 6379 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: rabbitmq, namespace: novamart }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: rabbitmq }
+  template:
+    metadata:
+      labels: { app: rabbitmq }
+    spec:
+      enableServiceLinks: false   # stops Kubernetes adding NAME_PORT variables that confuse the image
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:4-management
+          ports:
+            - containerPort: 5672
+            - containerPort: 15672
+          env:
+            - { name: RABBITMQ_DEFAULT_USER, value: novamart }
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: RABBIT_PASSWORD } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: rabbitmq, namespace: novamart }
+spec:
+  selector: { app: rabbitmq }
+  ports:
+    - { name: p5672, port: 5672 }
+    - { name: p15672, port: 15672 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: kafka, namespace: novamart }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: kafka }
+  template:
+    metadata:
+      labels: { app: kafka }
+    spec:
+      enableServiceLinks: false   # stops Kubernetes adding NAME_PORT variables that confuse the image
+      containers:
+        - name: kafka
+          image: apache/kafka:latest
+          ports:
+            - containerPort: 19092
+          env:
+            - { name: KAFKA_NODE_ID, value: "1" }
+            - { name: KAFKA_PROCESS_ROLES, value: "broker,controller" }
+            - { name: KAFKA_LISTENERS, value: "INTERNAL://:19092,CONTROLLER://:9093" }
+            - { name: KAFKA_ADVERTISED_LISTENERS, value: "INTERNAL://kafka:19092" }
+            - { name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP, value: "INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT" }
+            - { name: KAFKA_CONTROLLER_LISTENER_NAMES, value: "CONTROLLER" }
+            - { name: KAFKA_CONTROLLER_QUORUM_VOTERS, value: "1@localhost:9093" }
+            - { name: KAFKA_INTER_BROKER_LISTENER_NAME, value: "INTERNAL" }
+            - { name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR, value: "1" }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: kafka, namespace: novamart }
+spec:
+  selector: { app: kafka }
+  ports:
+    - { name: p19092, port: 19092 }

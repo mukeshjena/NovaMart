@@ -1,4 +1,4 @@
-﻿namespace NovaMart.Catalog.Application.Reports;
+namespace NovaMart.Catalog.Application.Reports;
 
 public sealed record CategoryStock(string Category, long ProductCount, int TotalStock, decimal StockValue);
 public sealed record LowStockItem(string Name, string Sku, int Stock);

@@ -1,4 +1,5 @@
-﻿using NovaMart.Catalog.Domain.Products;
+using System.Text.Json;
+using NovaMart.Catalog.Domain.Products;
 using NovaMart.SharedKernel;
 using NovaMart.SharedKernel.Messaging;
 
@@ -23,7 +24,13 @@ public sealed class GetProductByIdHandler(IProductRepository repository)
     }
 }
 
-public sealed record SearchProductsQuery(ProductFilter Filter) : IQuery<PagedResult<ProductDto>>;
+public sealed record SearchProductsQuery(ProductFilter Filter)
+    : IQuery<PagedResult<ProductDto>>, ICacheableQuery
+{
+    // The whole filter is part of the key: different searches, different entries.
+    public string CacheKey => "search:" + JsonSerializer.Serialize(Filter);
+    public TimeSpan Ttl => TimeSpan.FromSeconds(60);
+}
 
 public sealed class SearchProductsHandler(IProductRepository repository)
     : IRequestHandler<SearchProductsQuery, PagedResult<ProductDto>>

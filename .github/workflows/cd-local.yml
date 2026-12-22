@@ -1,0 +1,22 @@
+# CONTINUOUS DEPLOYMENT to the Kubernetes on your own laptop, using a SELF-HOSTED runner.
+# Use a self-hosted runner only with a PRIVATE repository.
+name: cd-local
+on: workflow_dispatch          # started by hand from the Actions tab
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose -f deploy/compose.yml build catalog1 identity ordering notification gateway
+        env:                    # compose needs the variables to exist, even only to build
+          MSSQL_SA_PASSWORD: x
+          RABBIT_PASSWORD: x
+          JWT_KEY: x
+          WEBHOOK_SECRET: x
+          API_KEY: x
+          ADMIN_EMAIL: x
+          ADMIN_PASSWORD: x
+      - run: kubectl apply -f deploy/k8s
+      - run: kubectl -n novamart rollout restart deployment catalog identity ordering notification gateway
+      - run: kubectl -n novamart rollout status deployment gateway --timeout=180s

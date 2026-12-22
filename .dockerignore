@@ -1,4 +1,10 @@
 **/bin
 **/obj
+**/node_modules
+**/dist
+**/.angular
+**/.vs
 .git
-.vs
+deploy/.env
+deploy/secrets.env
+deploy/app-secrets.env

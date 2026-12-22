@@ -1,4 +1,4 @@
-﻿// C# practice lab. Change values, run again, and predict the output first.
+// C# practice lab. Change values, run again, and predict the output first.
 using System.Collections;
 using System.Diagnostics;
 using System.Text;
@@ -93,6 +93,8 @@ var second = DelayedAsync("B", 300);
 watch.Restart();
 var both = await Task.WhenAll(first, second);  // both wait at the same time
 print($"{string.Join("+", both)} finished in about {watch.ElapsedMilliseconds} ms, not 600");
+
+MoreConcepts.Run();
 
 // ---- local functions ----
 static void Title(string t) => Console.WriteLine($"\n=== {t} ===");

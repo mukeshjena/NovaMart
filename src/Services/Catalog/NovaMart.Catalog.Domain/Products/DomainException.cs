@@ -1,4 +1,6 @@
-﻿namespace NovaMart.Catalog.Domain.Products;
+using NovaMart.SharedKernel;
 
-// A broken business rule. The API layer turns it into HTTP 400.
-public sealed class DomainException(string message) : Exception(message);
+namespace NovaMart.Catalog.Domain.Products;
+
+// INHERITANCE: the shared error handler only needs to know the base class.
+public sealed class DomainException(string message) : BusinessRuleException(message);

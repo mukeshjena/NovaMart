@@ -1,0 +1,41 @@
+{{- range $name, $svc := .Values.services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  replicas: {{ $svc.replicas }}
+  selector:
+    matchLabels: { app: {{ $name }} }
+  template:
+    metadata:
+      labels: { app: {{ $name }} }
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: "{{ $.Values.registry }}/{{ $name }}:{{ $.Values.tag }}"
+          envFrom:
+            - configMapRef: { name: novamart-config }
+            - secretRef: { name: novamart-app-secrets }
+          {{- if eq $name "catalog" }}
+          env:
+            - { name: Kestrel__Endpoints__Http__Url, value: "http://*:8080" }
+            - { name: Kestrel__Endpoints__Grpc__Url, value: "http://*:8081" }
+          {{- end }}
+{{- if $svc.ports }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  selector: { app: {{ $name }} }
+  ports:
+  {{- range $svc.ports }}
+    - { name: p{{ . }}, port: {{ . }} }
+  {{- end }}
+{{- end }}
+{{- end }}

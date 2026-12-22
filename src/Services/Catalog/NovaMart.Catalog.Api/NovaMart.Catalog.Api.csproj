@@ -4,22 +4,21 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>570a6aaf-ef9e-4bd2-8f6a-8a4d72228259</UserSecretsId>
-    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <DockerfileContext>..\..\..\..</DockerfileContext>
+    <UserSecretsId>novamart-catalog</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.24.2-preview.1" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.*" PrivateAssets="all" />
+    <PackageReference Include="Grpc.AspNetCore" Version="2.*" />
+    <PackageReference Include="HotChocolate.AspNetCore" Version="15.1.*" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="11.0.*" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\NovaMart.Catalog.Infrastructure\NovaMart.Catalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\NovaMart.ServiceDefaults\NovaMart.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\NovaMart.Contracts\NovaMart.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

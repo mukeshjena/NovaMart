@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using NovaMart.Catalog.Application.Behaviors;
 using NovaMart.SharedKernel.Messaging;
 
@@ -14,6 +14,7 @@ public static class DependencyInjection
         // OPEN GENERICS. Order matters: the first registered behaviour is the outermost.
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(CachingBehavior<,>));
 
         // REFLECTION + LINQ: find every handler and validator, so new ones need no extra line here.
         Type[] contracts = [typeof(IRequestHandler<,>), typeof(IValidator<>)];

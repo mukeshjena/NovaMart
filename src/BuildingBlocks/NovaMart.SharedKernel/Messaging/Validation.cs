@@ -1,4 +1,4 @@
-﻿namespace NovaMart.SharedKernel.Messaging;
+namespace NovaMart.SharedKernel.Messaging;
 
 public interface IValidator<in T>
 {

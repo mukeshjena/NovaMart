@@ -1,4 +1,4 @@
-﻿namespace NovaMart.SharedKernel;
+namespace NovaMart.SharedKernel;
 
 // REPOSITORY PATTERN: business code asks for objects and does not care where they are stored.
 // SOLID - ISP (Interface Segregation): read and write contracts are split,

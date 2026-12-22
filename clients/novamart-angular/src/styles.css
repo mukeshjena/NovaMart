@@ -1,0 +1,11 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1c2330; }
+nav { display: flex; gap: 1rem; padding: .8rem 1.5rem; background: #1c2330; align-items: center; }
+nav a, nav span { color: #fff; text-decoration: none; }
+nav a.active { border-bottom: 2px solid #4ea1ff; }
+nav button { margin-left: auto; }
+main { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: .5rem; border-bottom: 1px solid #e3e6ea; text-align: left; }
+input, select, button { padding: .45rem .6rem; margin: .2rem; font: inherit; }
+form.card { background: #fff; padding: 1rem; margin: 1rem 0; }
+.error { color: #b00020; }

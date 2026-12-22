@@ -1,19 +1,27 @@
 <Solution>
-  <Folder Name="/labs/">
-    <Project Path="labs/NovaMart.CSharpLab/NovaMart.CSharpLab.csproj" />
-  </Folder>
-  <Folder Name="/Solution Items/">
-    <File Path=".dockerignore" />
-  </Folder>
-  <Folder Name="/src/" />
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/NovaMart.SharedKernel/NovaMart.SharedKernel.csproj" />
+    <Project Path="src/BuildingBlocks/NovaMart.Contracts/NovaMart.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/NovaMart.ServiceDefaults/NovaMart.ServiceDefaults.csproj" />
   </Folder>
-  <Folder Name="/src/Services/" />
-  <Folder Name="/src/Services/Catalog/">
-    <Project Path="src/Services/Catalog/NovaMart.Catalog.Api/NovaMart.Catalog.Api.csproj" />
-    <Project Path="src/Services/Catalog/NovaMart.Catalog.Application/NovaMart.Catalog.Application.csproj" />
+  <Folder Name="/src/Catalog/">
     <Project Path="src/Services/Catalog/NovaMart.Catalog.Domain/NovaMart.Catalog.Domain.csproj" />
+    <Project Path="src/Services/Catalog/NovaMart.Catalog.Application/NovaMart.Catalog.Application.csproj" />
     <Project Path="src/Services/Catalog/NovaMart.Catalog.Infrastructure/NovaMart.Catalog.Infrastructure.csproj" />
+    <Project Path="src/Services/Catalog/NovaMart.Catalog.Api/NovaMart.Catalog.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/">
+    <Project Path="src/Services/Identity/NovaMart.Identity.Api/NovaMart.Identity.Api.csproj" />
+    <Project Path="src/Services/Ordering/NovaMart.Ordering.Api/NovaMart.Ordering.Api.csproj" />
+    <Project Path="src/Services/Notification/NovaMart.Notification.Worker/NovaMart.Notification.Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/Gateway/">
+    <Project Path="src/Gateway/NovaMart.Gateway/NovaMart.Gateway.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NovaMart.Tests/NovaMart.Tests.csproj" />
+  </Folder>
+  <Folder Name="/labs/">
+    <Project Path="labs/NovaMart.CSharpLab/NovaMart.CSharpLab.csproj" />
   </Folder>
 </Solution>

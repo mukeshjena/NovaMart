@@ -1,0 +1,6 @@
+# HELM: a package manager for Kubernetes. Templates + values = manifests.
+apiVersion: v2
+name: novamart
+description: NovaMart application services
+version: 0.1.0
+appVersion: "1.0"

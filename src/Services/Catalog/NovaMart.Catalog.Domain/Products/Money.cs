@@ -1,4 +1,4 @@
-﻿namespace NovaMart.Catalog.Domain.Products;
+namespace NovaMart.Catalog.Domain.Products;
 
 // VALUE OBJECT as a "record struct": a VALUE TYPE, copied on assignment and compared by content.
 // (A class is a REFERENCE TYPE: assignment copies only the reference.)

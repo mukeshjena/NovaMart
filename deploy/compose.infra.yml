@@ -1,9 +1,9 @@
 # Infrastructure containers. Start only what you need, e.g.:  docker compose -f deploy/compose.infra.yml up -d sqlserver
-name: novamart
+name: novamartfull
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2025-latest
-    container_name: novamart-sql
+    container_name: novamartfull-sql
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
@@ -18,12 +18,12 @@ services:
       retries: 12
   redis:
     image: redis:8-alpine
-    container_name: novamart-redis
+    container_name: novamartfull-redis
     ports: ["6379:6379"]
     healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s }
   rabbitmq:
     image: rabbitmq:4-management
-    container_name: novamart-rabbit
+    container_name: novamartfull-rabbit
     environment:
       RABBITMQ_DEFAULT_USER: novamart
       RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD}
@@ -31,7 +31,7 @@ services:
     healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 15s, retries: 10 }
   kafka:
     image: apache/kafka:latest                   # KRaft mode: no ZooKeeper needed
-    container_name: novamart-kafka
+    container_name: novamartfull-kafka
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller

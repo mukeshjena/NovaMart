@@ -1,4 +1,4 @@
-﻿using NovaMart.SharedKernel;
+using NovaMart.SharedKernel;
 
 namespace NovaMart.Catalog.Domain.Products;
 

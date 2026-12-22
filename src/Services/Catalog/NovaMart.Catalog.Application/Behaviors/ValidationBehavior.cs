@@ -1,4 +1,4 @@
-﻿using NovaMart.SharedKernel.Messaging;
+using NovaMart.SharedKernel.Messaging;
 
 namespace NovaMart.Catalog.Application.Behaviors;
 

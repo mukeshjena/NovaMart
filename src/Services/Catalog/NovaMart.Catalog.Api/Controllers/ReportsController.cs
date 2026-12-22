@@ -1,11 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using NovaMart.Catalog.Application.Reports;
+using NovaMart.ServiceDefaults.Security;
 
 namespace NovaMart.Catalog.Api.Controllers;
 
 public sealed record AdjustStockRequest(int Delta);
 
 [ApiController]
+[Authorize(Policy = Policies.AdminOnly)]
 [Route("api/reports")]
 public sealed class ReportsController(ICatalogReports reports) : ControllerBase
 {

@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NovaMart.Catalog.Infrastructure.Persistence;
+using NovaMart.ServiceDefaults.Security;
 
 namespace NovaMart.Catalog.Api.Controllers;
 
@@ -9,6 +11,7 @@ public sealed record ProductByCategory(Guid Id, string Name, decimal Price, int 
 // A PRACTICE controller for EF Core and LINQ. It talks to EF directly, which real controllers should not.
 // Works only when Catalog:Persistence = EfCore.
 [ApiController]
+[Authorize(Policy = Policies.AdminOnly)]
 [Route("api/eflab")]
 public sealed class EfLabController : ControllerBase
 {

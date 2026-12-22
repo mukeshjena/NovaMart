@@ -1,4 +1,4 @@
-﻿namespace NovaMart.SharedKernel;
+namespace NovaMart.SharedKernel;
 
 // enum: a value type with named constants.
 public enum ErrorType { NotFound, Conflict }

@@ -1,0 +1,232 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: catalog, namespace: novamart }
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }   # zero-downtime deployment
+  selector:
+    matchLabels: { app: catalog }
+  template:
+    metadata:
+      labels: { app: catalog }
+    spec:
+      containers:
+        - name: catalog
+          image: novamart/catalog:1.0
+          imagePullPolicy: IfNotPresent      # use the image built on your laptop
+          ports:
+            - containerPort: 8080
+            - containerPort: 8081
+          envFrom:
+            - configMapRef: { name: novamart-config }
+          env:
+            - name: Jwt__Key
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: JWT_KEY } }
+            - name: ConnectionStrings__NovaMart
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: SQL_CONNECTION } }
+            - name: Webhook__Secret
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: WEBHOOK_SECRET } }
+            - name: ApiKey
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: API_KEY } }
+            - { name: Kestrel__Endpoints__Http__Url, value: "http://*:8080" }
+            - { name: Kestrel__Endpoints__Grpc__Url, value: "http://*:8081" }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:                    # failing = no traffic is sent
+            httpGet: { path: /health/ready, port: 8080 }
+            initialDelaySeconds: 10
+          livenessProbe:                     # failing = the container is restarted
+            httpGet: { path: /health/live, port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata: { name: catalog, namespace: novamart }
+spec:
+  selector: { app: catalog }
+  sessionAffinity: ClientIP          # SignalR: keep one caller on one pod
+  ports:
+    - { name: http, port: 8080 }
+    - { name: grpc, port: 8081 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: identity, namespace: novamart }
+spec:
+  replicas: 1
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }   # zero-downtime deployment
+  selector:
+    matchLabels: { app: identity }
+  template:
+    metadata:
+      labels: { app: identity }
+    spec:
+      containers:
+        - name: identity
+          image: novamart/identity:1.0
+          imagePullPolicy: IfNotPresent      # use the image built on your laptop
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef: { name: novamart-config }
+          env:
+            - name: Jwt__Key
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: JWT_KEY } }
+            - name: ConnectionStrings__NovaMart
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: SQL_CONNECTION } }
+            - name: Webhook__Secret
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: WEBHOOK_SECRET } }
+            - name: ApiKey
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: API_KEY } }
+            - name: Seed__AdminEmail
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: ADMIN_EMAIL } }
+            - name: Seed__AdminPassword
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: ADMIN_PASSWORD } }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:                    # failing = no traffic is sent
+            httpGet: { path: /health/ready, port: 8080 }
+            initialDelaySeconds: 10
+          livenessProbe:                     # failing = the container is restarted
+            httpGet: { path: /health/live, port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata: { name: identity, namespace: novamart }
+spec:
+  selector: { app: identity }
+  ports:
+    - { name: http, port: 8080 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ordering, namespace: novamart }
+spec:
+  replicas: 1
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }   # zero-downtime deployment
+  selector:
+    matchLabels: { app: ordering }
+  template:
+    metadata:
+      labels: { app: ordering }
+    spec:
+      containers:
+        - name: ordering
+          image: novamart/ordering:1.0
+          imagePullPolicy: IfNotPresent      # use the image built on your laptop
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef: { name: novamart-config }
+          env:
+            - name: Jwt__Key
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: JWT_KEY } }
+            - name: ConnectionStrings__NovaMart
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: SQL_CONNECTION } }
+            - name: Webhook__Secret
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: WEBHOOK_SECRET } }
+            - name: ApiKey
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: API_KEY } }
+            - name: ConnectionStrings__RabbitMq
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: RABBIT_URL } }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:                    # failing = no traffic is sent
+            httpGet: { path: /health/ready, port: 8080 }
+            initialDelaySeconds: 10
+          livenessProbe:                     # failing = the container is restarted
+            httpGet: { path: /health/live, port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ordering, namespace: novamart }
+spec:
+  selector: { app: ordering }
+  ports:
+    - { name: http, port: 8080 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: notification, namespace: novamart }
+spec:
+  replicas: 1
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }   # zero-downtime deployment
+  selector:
+    matchLabels: { app: notification }
+  template:
+    metadata:
+      labels: { app: notification }
+    spec:
+      containers:
+        - name: notification
+          image: novamart/notification:1.0
+          imagePullPolicy: IfNotPresent      # use the image built on your laptop
+          envFrom:
+            - configMapRef: { name: novamart-config }
+          env:
+            - name: Jwt__Key
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: JWT_KEY } }
+            - name: ConnectionStrings__NovaMart
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: SQL_CONNECTION } }
+            - name: Webhook__Secret
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: WEBHOOK_SECRET } }
+            - name: ApiKey
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: API_KEY } }
+            - name: ConnectionStrings__RabbitMq
+              valueFrom: { secretKeyRef: { name: novamart-secrets, key: RABBIT_URL } }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: gateway, namespace: novamart }
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }   # zero-downtime deployment
+  selector:
+    matchLabels: { app: gateway }
+  template:
+    metadata:
+      labels: { app: gateway }
+    spec:
+      containers:
+        - name: gateway
+          image: novamart/gateway:1.0
+          imagePullPolicy: IfNotPresent      # use the image built on your laptop
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef: { name: novamart-config }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:                    # failing = no traffic is sent
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 10
+          livenessProbe:                     # failing = the container is restarted
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata: { name: gateway, namespace: novamart }
+spec:
+  selector: { app: gateway }
+  sessionAffinity: ClientIP
+  ports:
+    - { name: http, port: 8080 }

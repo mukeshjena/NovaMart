@@ -1,0 +1,21 @@
+// gRPC CONTRACT: binary messages over HTTP/2, faster than JSON for service-to-service calls.
+syntax = "proto3";
+option csharp_namespace = "NovaMart.Contracts.Grpc";
+package stock;
+
+service Stock {
+  rpc Reserve (StockRequest) returns (StockReply);
+  rpc Release (StockRequest) returns (StockReply);
+}
+
+message StockRequest {
+  string product_id = 1;   // field numbers identify fields; never reuse a number
+  int32 quantity = 2;
+}
+
+message StockReply {
+  bool success = 1;
+  string error = 2;
+  string name = 3;
+  string unit_price = 4;   // protobuf has no decimal type, so money travels as text
+}

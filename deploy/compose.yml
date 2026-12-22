@@ -1,0 +1,136 @@
+# Whole system:  docker compose -f deploy/compose.yml up -d --build
+name: novamartfull
+include:
+  - compose.infra.yml
+
+# YAML ANCHORS (&name / *name) avoid repeating the same settings.
+x-environment: &common
+  Jwt__Key: ${JWT_KEY}
+  ConnectionStrings__NovaMart: "Server=sqlserver,1433;Database=NovaMart;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+  ConnectionStrings__Redis: redis:6379
+  ConnectionStrings__RabbitMq: amqp://novamart:${RABBIT_PASSWORD}@rabbitmq:5672
+  Kafka__BootstrapServers: kafka:19092
+  Webhook__Secret: ${WEBHOOK_SECRET}
+  ApiKey: ${API_KEY}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire:18889
+
+x-catalog: &catalog
+  image: novamart/catalog:1.0
+  restart: unless-stopped
+  environment:
+    <<: *common
+    Kestrel__Endpoints__Http__Url: http://*:8080
+    Kestrel__Endpoints__Grpc__Url: http://*:8081
+  depends_on:
+    sqlserver: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  catalog1:                      # two instances of one image, to see load balancing
+    <<: *catalog
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        PROJECT: src/Services/Catalog/NovaMart.Catalog.Api/NovaMart.Catalog.Api.csproj
+        DLL: NovaMart.Catalog.Api.dll
+    ports: ["5080:8080"]
+  catalog2:
+    <<: *catalog
+    pull_policy: never           # reuse the image that catalog1 builds
+
+  identity:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        PROJECT: src/Services/Identity/NovaMart.Identity.Api/NovaMart.Identity.Api.csproj
+        DLL: NovaMart.Identity.Api.dll
+    image: novamart/identity:1.0
+    restart: unless-stopped
+    environment:
+      <<: *common
+      Seed__AdminEmail: ${ADMIN_EMAIL}
+      Seed__AdminPassword: ${ADMIN_PASSWORD}
+    depends_on:
+      sqlserver: { condition: service_healthy }
+
+  ordering:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        PROJECT: src/Services/Ordering/NovaMart.Ordering.Api/NovaMart.Ordering.Api.csproj
+        DLL: NovaMart.Ordering.Api.dll
+    image: novamart/ordering:1.0
+    restart: unless-stopped
+    environment:
+      <<: *common
+      Services__CatalogGrpc: http://catalog1:8081
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  notification:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        PROJECT: src/Services/Notification/NovaMart.Notification.Worker/NovaMart.Notification.Worker.csproj
+        DLL: NovaMart.Notification.Worker.dll
+    image: novamart/notification:1.0
+    restart: unless-stopped
+    environment:
+      <<: *common
+      Webhook__Url: http://catalog1:8080/api/webhooks/order-events
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+
+  gateway:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        PROJECT: src/Gateway/NovaMart.Gateway/NovaMart.Gateway.csproj
+        DLL: NovaMart.Gateway.dll
+    image: novamart/gateway:1.0
+    restart: unless-stopped
+    ports: ["5000:8080"]
+    environment:
+      ReverseProxy__Clusters__identity__Destinations__d1__Address: http://identity:8080
+      ReverseProxy__Clusters__ordering__Destinations__d1__Address: http://ordering:8080
+      ReverseProxy__Clusters__catalog__Destinations__d1__Address: http://catalog1:8080
+      ReverseProxy__Clusters__catalog__Destinations__d2__Address: http://catalog2:8080
+      ReverseProxy__Clusters__catalog-hubs__Destinations__d1__Address: http://catalog1:8080
+      ReverseProxy__Clusters__catalog-hubs__Destinations__d2__Address: http://catalog2:8080
+
+  angular:
+    build:
+      context: ../clients
+      args: { APP: novamart-angular, DIST: dist/novamart-angular/browser }
+    image: novamart/angular:1.0
+    ports: ["4201:80"]
+    depends_on: [gateway]
+
+  react:
+    build:
+      context: ../clients
+      args: { APP: novamart-react, DIST: dist }
+    image: novamart/react:1.0
+    ports: ["5174:80"]
+    depends_on: [gateway]
+
+  # ---- observability (optional):  add  --profile observability
+  aspire:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    profiles: [observability]
+    ports: ["18888:18888", "4317:18889"]
+  prometheus:
+    image: prom/prometheus:latest
+    profiles: [observability]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+  grafana:
+    image: grafana/grafana:latest
+    profiles: [observability]
+    ports: ["3000:3000"]

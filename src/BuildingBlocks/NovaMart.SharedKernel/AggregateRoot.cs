@@ -1,4 +1,4 @@
-﻿namespace NovaMart.SharedKernel;
+namespace NovaMart.SharedKernel;
 
 // OOP - INHERITANCE: AggregateRoot gets Id and equality from Entity and adds domain events.
 public abstract class AggregateRoot<TId> : Entity<TId> where TId : notnull

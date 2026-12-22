@@ -1,0 +1,22 @@
+# ANSIBLE = configuration management: describe the wanted state of a machine. Run from WSL (Ubuntu):
+#   ansible-playbook -i "localhost," -c local deploy/ansible/playbook.yml
+- name: Prepare a NovaMart host
+  hosts: all
+  vars:
+    app_dir: "{{ lookup('env', 'HOME') }}/novamart"
+  tasks:
+    - name: Application folder exists
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Settings file is written        # IDEMPOTENT: a second run changes nothing
+      ansible.builtin.copy:
+        dest: "{{ app_dir }}/release.txt"
+        content: "version=1.0\n"
+        mode: "0644"
+
+    - name: Docker is reachable
+      ansible.builtin.command: docker info
+      changed_when: false

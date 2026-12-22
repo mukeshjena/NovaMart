@@ -1,4 +1,4 @@
-﻿namespace NovaMart.Catalog.Domain.Products;
+namespace NovaMart.Catalog.Domain.Products;
 
 // SOLID - OCP (Open/Closed): a new kind of product is a new class; Product itself is not edited.
 public sealed class PhysicalProduct(Guid id, string name, string sku, string category, Money price, int stock, double weightKg)

@@ -1,0 +1,42 @@
+# Azure DevOps version of the pipeline, used after you have an Azure subscription.
+trigger: [main]
+pool: { vmImage: ubuntu-latest }
+variables:
+  registry: novamartacr          # your Azure Container Registry name
+
+stages:
+  - stage: Build
+    jobs:
+      - job: BuildAndTest
+        steps:
+          - task: UseDotNet@2
+            inputs: { version: 11.0.x }
+          - script: dotnet test -c Release
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: novamart-connection   # service connection name
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az acr build -r $(registry) -t novamart/catalog:$(Build.BuildId) -f deploy/Dockerfile \
+                  --build-arg PROJECT=src/Services/Catalog/NovaMart.Catalog.Api/NovaMart.Catalog.Api.csproj \
+                  --build-arg DLL=NovaMart.Catalog.Api.dll .
+
+  - stage: Deploy
+    dependsOn: Build
+    jobs:
+      - deployment: ToAks
+        environment: production        # add a manual approval on this environment
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: novamart-connection
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az aks get-credentials -g novamart-rg -n novamart-aks
+                      kubectl -n novamart set image deployment/catalog \
+                        catalog=$(registry).azurecr.io/novamart/catalog:$(Build.BuildId)

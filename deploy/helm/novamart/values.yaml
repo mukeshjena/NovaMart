@@ -1,0 +1,8 @@
+registry: novamart          # for Azure later: <name>.azurecr.io/novamart
+tag: "1.0"
+services:                   # infrastructure, ConfigMap and Secret come from deploy/k8s
+  catalog:      { replicas: 2, ports: [8080, 8081] }
+  identity:     { replicas: 1, ports: [8080] }
+  ordering:     { replicas: 1, ports: [8080] }
+  notification: { replicas: 1, ports: [] }
+  gateway:      { replicas: 2, ports: [8080] }
