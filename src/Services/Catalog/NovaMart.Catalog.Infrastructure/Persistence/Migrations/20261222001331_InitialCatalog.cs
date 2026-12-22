@@ -6,13 +6,25 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace NovaMart.Catalog.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261221230744_InitialCatalog : Migration
+public partial class _20261222001331_InitialCatalog : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.EnsureSchema(
             name: "catalog");
+
+        migrationBuilder.CreateTable(
+            name: "Categories",
+            schema: "catalog",
+            columns: table => new
+            {
+                Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Categories", x => x.Name);
+            });
 
         migrationBuilder.CreateTable(
             name: "Products",
@@ -38,7 +50,20 @@ public partial class _20261221230744_InitialCatalog : Migration
                 table.PrimaryKey("PK_Products", x => x.Id);
                 table.CheckConstraint("CK_Products_Price", "[Price] >= 0");
                 table.CheckConstraint("CK_Products_Stock", "[Stock] >= 0");
+                table.ForeignKey(
+                    name: "FK_Products_Categories_Category",
+                    column: x => x.Category,
+                    principalSchema: "catalog",
+                    principalTable: "Categories",
+                    principalColumn: "Name",
+                    onDelete: ReferentialAction.Restrict);
             });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Products_Category",
+            schema: "catalog",
+            table: "Products",
+            column: "Category");
 
         migrationBuilder.CreateIndex(
             name: "IX_Products_Sku",
@@ -54,6 +79,10 @@ public partial class _20261221230744_InitialCatalog : Migration
     {
         migrationBuilder.DropTable(
             name: "Products",
+            schema: "catalog");
+
+        migrationBuilder.DropTable(
+            name: "Categories",
             schema: "catalog");
     }
 }

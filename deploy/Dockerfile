@@ -11,4 +11,5 @@ ENV DLL=$DLL
 WORKDIR /app
 COPY --from=build /app .
 USER $APP_UID
-ENTRYPOINT ["sh", "-c", "exec dotnet $DLL"]
+# bash, not sh: sh drops environment variables with a hyphen, such as ReverseProxy__Clusters__catalog-hubs__...
+ENTRYPOINT ["bash", "-c", "exec dotnet $DLL"]

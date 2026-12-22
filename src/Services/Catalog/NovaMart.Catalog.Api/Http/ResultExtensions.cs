@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using NovaMart.SharedKernel;
+using Error = NovaMart.SharedKernel.Error; // HotChocolate also has an Error type
 
 namespace NovaMart.Catalog.Api.Http;
 

@@ -12,8 +12,8 @@ using NovaMart.Catalog.Infrastructure.Persistence;
 namespace NovaMart.Catalog.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(CatalogDbContext))]
-[Migration("20261221230744_InitialCatalog")]
-partial class _20261221230744_InitialCatalog
+[Migration("20261222001331_InitialCatalog")]
+partial class _20261222001331_InitialCatalog
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,6 +25,17 @@ partial class _20261221230744_InitialCatalog
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("NovaMart.Catalog.Infrastructure.Persistence.CategoryRow", b =>
+            {
+                b.Property<string>("Name")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.HasKey("Name");
+
+                b.ToTable("Categories", "catalog");
+            });
 
         modelBuilder.Entity("NovaMart.Catalog.Infrastructure.Persistence.ProductRow", b =>
             {
@@ -85,6 +96,8 @@ partial class _20261221230744_InitialCatalog
 
                 b.HasKey("Id");
 
+                b.HasIndex("Category");
+
                 b.HasIndex("Sku")
                     .IsUnique()
                     .HasFilter("[IsDeleted] = 0");
@@ -99,6 +112,15 @@ partial class _20261221230744_InitialCatalog
                     });
 
                 b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+            });
+
+        modelBuilder.Entity("NovaMart.Catalog.Infrastructure.Persistence.ProductRow", b =>
+            {
+                b.HasOne("NovaMart.Catalog.Infrastructure.Persistence.CategoryRow", null)
+                    .WithMany()
+                    .HasForeignKey("Category")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
             });
 #pragma warning restore 612, 618
     }
